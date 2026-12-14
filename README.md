@@ -2,27 +2,32 @@
 
 **An IoT-Based Fire Detection, Environmental Monitoring and Remote Alert System using ESP32, ESP-IDF, FreeRTOS and MQTT.**
 
+The ESP32 Fire Safety Gateway is an embedded IoT project designed to detect flame conditions, monitor environmental parameters and provide real-time local and remote alerts.
 
+Developed using **Embedded C, ESP-IDF and FreeRTOS**, the system integrates multiple sensors with an ESP32 microcontroller. It provides local buzzer alerts, TFT-based monitoring, MQTT communication, Telegram notifications and web-based dashboards.
 
+The backend monitoring platform uses **Eclipse Mosquitto, Node-RED, InfluxDB and Grafana**, deployed through Docker Compose.
 
-\
-
+> ⚠️ **Safety Notice:** This is an educational prototype, not a certified fire alarm. It must not replace certified smoke detectors or approved fire protection equipment.
 
 ---
 
 ## 📌 1. Project Overview
 
-The **ESP32 Fire Safety Gateway and IoT Monitoring System** is an embedded IoT-based safety and environmental monitoring project designed to detect potential fire conditions and monitor environmental parameters in real time.
+The system continuously monitors:
 
-The system uses an ESP32 microcontroller programmed in Embedded C using ESP-IDF and FreeRTOS. It interfaces with multiple sensors to detect flames and measure temperature, humidity and atmospheric pressure.
+- Temperature
+- Relative humidity
+- Atmospheric pressure
+- Flame detection
+- Gateway connectivity
+- Alert status
 
-When a flame is detected, the ESP32 independently activates a local buzzer through a relay. Simultaneously, sensor readings and alert information are transmitted through MQTT to a self-hosted monitoring server.
+When a flame is detected, the ESP32 processes the condition and activates a buzzer through a relay. Sensor readings and alert information are simultaneously transmitted to the monitoring server using MQTT.
 
-The server uses Node-RED for processing, InfluxDB for historical data storage, Grafana for visualization and Telegram for remote notifications.
+The server processes the incoming information through Node-RED, stores historical readings in InfluxDB, visualizes data using Grafana and sends remote notifications through Telegram.
 
-**An important design feature is that the primary local fire-alert mechanism operates independently of Wi-Fi and server connectivity.**
-
-> ⚠️ **Safety Disclaimer:** This project is an educational prototype and is not a certified fire alarm. It must not replace certified smoke detectors, fire alarms or approved fire-protection systems.
+**Primary design objective:** Maintain independent local flame detection and buzzer operation without depending on Wi-Fi, MQTT or server availability.
 
 ---
 
@@ -30,177 +35,232 @@ The server uses Node-RED for processing, InfluxDB for historical data storage, G
 
 ### 2.1 Hardware Implementation
 
-The prototype integrates the ESP32 DevKit V1 with environmental sensors, a flame sensor, a TFT display, a touch sensor, a relay and a buzzer.
+The hardware prototype integrates the DOIT ESP32 DevKit V1, environmental sensors, flame sensor, TFT display, touch module, relay and buzzer.
 
-\<p align="center">   \<img src="docs/images/wiring.jpeg" width="420" alt="ESP32 Fire Safety Gateway hardware wiring"> \</p>
+<p align="center">
+  <img src="docs/images/wiring.jpeg" width="350" alt="ESP32 Fire Safety Gateway hardware implementation">
+</p>
 
-\<p align="center">   \<b>Figure 1:\</b> Complete hardware implementation and sensor interfacing. \</p>
+<p align="center">
+  <b>Figure 1: Complete hardware prototype and sensor interfacing.</b>
+</p>
 
 ### 2.2 Telegram Alert Notifications
 
-Telegram provides remote notifications when the system detects a fire condition, when the gateway goes offline and when connectivity is restored.
+The Telegram integration provides remote notifications for important system events, including flame detection, gateway disconnection, recovery and alert clearance.
 
-\<p align="center">
-&#x20; \<img src="docs/images/telegram.jpeg" width="290" alt="Telegram fire alert notifications">
-\</p>
+<p align="center">
+  <img src="docs/images/telegram.jpeg" width="290" alt="Telegram fire detection and gateway status notifications">
+</p>
 
-\<p align="center">
-&#x20; \<b>Figure 2:\</b> Telegram notifications for fire detection, gateway offline and recovery events.
-\</p>
+<p align="center">
+  <b>Figure 2: Remote fire alerts and gateway connectivity notifications through Telegram.</b>
+</p>
 
 ### 2.3 Real-Time Node-RED Dashboard
 
-Node-RED provides a live monitoring interface for environmental parameters and system status.
+Node-RED provides a live monitoring interface for temperature, humidity, atmospheric pressure and alert status.
 
-\<p align="center">
-&#x20; \<img src="docs/images/Dashboard.png" width="850" alt="Node-RED real-time monitoring dashboard">
-\</p>
+<p align="center">
+  <img src="docs/images/Dashboard.png" width="90%" alt="Node-RED live environmental monitoring dashboard">
+</p>
 
-\<p align="center">
-&#x20; \<b>Figure 3:\</b> Live monitoring of temperature, humidity, pressure and alert status.
-\</p>
+<p align="center">
+  <b>Figure 3: Real-time monitoring dashboard developed using Node-RED.</b>
+</p>
 
-### 2.4 Historical Monitoring using Grafana
+### 2.4 Historical Data Visualization using Grafana
 
-Grafana visualizes historical sensor readings stored in InfluxDB. It provides time-series graphs to observe environmental changes and monitor system behavior.
+Grafana provides time-series visualization of sensor readings stored in InfluxDB, allowing historical monitoring of environmental parameters.
 
-\<p align="center">   \<img src="docs/images/grafana.png" width="850" alt="Grafana historical monitoring dashboard"> \</p>
+<p align="center">
+  <img src="docs/images/grafana.png" width="90%" alt="Grafana historical sensor monitoring dashboard">
+</p>
 
-\<p align="center">   \<b>Figure 4:\</b> Grafana dashboard showing historical temperature, humidity, pressure and alert status. \</p>
+<p align="center">
+  <b>Figure 4: Grafana dashboard displaying historical temperature, humidity and pressure readings.</b>
+</p>
 
 ---
 
 ## 🚀 3. Key Features
 
-- **Real-Time Flame Detection:** Detects flame conditions using a digital flame sensor.
-- **Independent Local Alarm:** Activates a buzzer through a relay without depending on Wi-Fi, MQTT or the monitoring server.
-- **Environmental Monitoring:** Measures temperature, humidity and atmospheric pressure.
-- **Local TFT Display:** Displays live sensor readings and system conditions.
-- **Touch-Based Alarm Silence:** Temporarily silences the buzzer for two minutes while keeping the alert active.
-- **Three-Level Alert System:** Supports OK, WARNING and CRITICAL operating conditions.
-- **Telegram Notifications:** Sends remote fire alerts and gateway connectivity notifications.
-- **MQTT Communication:** Transfers sensor readings and device status to the server.
-- **Gateway Offline Detection:** Uses MQTT Last Will functionality to detect unexpected disconnection.
-- **Live Node-RED Dashboard:** Displays real-time environmental readings and alert conditions.
-- **InfluxDB Storage:** Stores sensor readings for historical analysis.
-- **Grafana Visualization:** Provides historical graphs and monitoring.
-- **FreeRTOS Multitasking:** Separates safety, sensor, network and display operations into independent tasks.
-- **Automatic Reconnection:** Handles Wi-Fi reconnection and MQTT reconnection.
+### Fire Detection and Local Safety
+
+- Real-time flame detection using a digital flame sensor.
+- Automatic buzzer activation through a relay.
+- Independent local alarm operation.
+- Flame detection debounce and hysteresis.
+- Touch-based buzzer silencing for two minutes.
+- Automatic alarm re-arming.
+
+### Environmental Monitoring
+
+- Temperature and humidity measurement using DHT11.
+- Atmospheric pressure measurement using BMP280.
+- Local sensor readings displayed on the TFT.
+- Periodic transmission of sensor data through MQTT.
+
+### IoT Communication
+
+- MQTT 3.1.1 communication using Eclipse Mosquitto.
+- JSON-based sensor data transmission.
+- Automatic Wi-Fi reconnection.
+- MQTT automatic reconnection.
+- Device online/offline detection using Last Will.
+- Immediate publishing when alert levels change.
+
+### Remote Monitoring
+
+- Telegram fire alert notifications.
+- Gateway offline and recovery notifications.
+- Node-RED live monitoring dashboard.
+- InfluxDB historical sensor storage.
+- Grafana time-series visualization.
+
+### Embedded Software
+
+- ESP-IDF development framework.
+- FreeRTOS multitasking architecture.
+- Independent safety, sensor, network and display tasks.
+- Mutex-based protection of shared sensor data.
+- Priority-based task scheduling.
 
 ---
 
 ## 🏗️ 4. System Architecture
 
-The project is divided into four major layers.
+The complete system consists of four major functional layers.
 
 1. **Hardware and Sensor Layer:** Collects environmental data and detects flame conditions.
 2. **Local Safety Layer:** Processes flame detection and controls the relay and buzzer.
-3. **Communication Layer:** Transfers sensor readings and gateway status through MQTT.
-4. **Monitoring and Notification Layer:** Processes data, stores readings, displays dashboards and sends Telegram notifications.
+3. **Communication Layer:** Transfers sensor readings and gateway status through MQTT over Wi-Fi.
+4. **IoT Monitoring Layer:** Processes messages, stores sensor readings, displays dashboards and sends Telegram notifications.
 
-### System Data Flow
+### System Block Diagram
 
 ```mermaid
 flowchart TD
-    A[Environmental Sensors] --> B[ESP32 Gateway]
-    C[Flame Sensor] --> B
-    D[Touch Sensor] --> B
+    A[DHT11 Sensor]
+    B[BMP280 Sensor]
+    C[Flame Sensor]
+    D[TTP223 Touch Sensor]
 
-    B --> E[FreeRTOS Tasks]
+    E[ESP32 DevKit V1]
 
-    E --> F[Local Safety Logic]
-    F --> G[Relay and Buzzer]
+    F[FreeRTOS Tasks]
+    G[Local Safety Logic]
+    H[Relay and Buzzer]
+    I[ST7735 TFT Display]
 
-    E --> H[Wi-Fi and MQTT]
-    H --> I[Mosquitto Broker]
+    J[Wi-Fi and MQTT]
+    K[Mosquitto Broker]
 
-    I --> J[Node-RED]
-    J --> K[Telegram Alerts]
-    J --> L[InfluxDB]
-    J --> M[Live Dashboard]
+    L[Node-RED]
+    M[Telegram Notifications]
+    N[InfluxDB]
+    O[Grafana Dashboard]
+    P[Live Dashboard]
 
-    L --> N[Grafana]
+    A --> E
+    B --> E
+    C --> E
+    D --> E
+
+    E --> F
+    F --> G
+    G --> H
+    F --> I
+    F --> J
+
+    J --> K
+    K --> L
+
+    L --> M
+    L --> N
+    L --> P
+    N --> O
 ```
 
-**Important:** The flame detection and local buzzer-control path remains on the ESP32. Remote monitoring and notification services are additional features and are not required for the primary local alarm operation.
+**Important:** Flame detection and local buzzer control are performed directly by the ESP32. Network connectivity is used for remote monitoring, data storage and notifications, not for the primary local alarm operation.
 
 ---
 
 ## ⚙️ 5. Hardware Components
 
-| Component                   | Function                             |
-| --------------------------- | ------------------------------------ |
-| DOIT ESP32 DevKit V1        | Main microcontroller                 |
-| DHT11                       | Temperature and humidity measurement |
-| BMP280                      | Atmospheric pressure measurement     |
-| Flame Sensor Module         | Flame detection                      |
-| ST7735 TFT Display          | Local data visualization             |
-| TTP223 Touch Sensor         | Temporary alarm silence              |
-| 1-Channel Relay Module      | Buzzer switching                     |
-| Active 5V Buzzer            | Audible alert                        |
-| Breadboard and Jumper Wires | Hardware connections                 |
+| Component | Function |
+|---|---|
+| DOIT ESP32 DevKit V1 | Main microcontroller |
+| DHT11 | Temperature and humidity measurement |
+| BMP280 | Atmospheric pressure measurement |
+| Flame Sensor Module | Flame detection |
+| ST7735 TFT Display | Local data visualization |
+| TTP223 Touch Module | Temporary buzzer silencing |
+| 1-Channel Relay Module | Buzzer switching |
+| Active 5V Buzzer | Audible fire alert |
+| Breadboard and Jumper Wires | Hardware interfacing |
 
 ### GPIO Pin Configuration
 
-| Component    | Pin  | ESP32 GPIO |
-| ------------ | ---- | ---------- |
-| DHT11        | DATA | GPIO 4     |
-| BMP280       | SDA  | GPIO 21    |
-| BMP280       | SCL  | GPIO 22    |
-| ST7735       | CS   | GPIO 5     |
-| ST7735       | RST  | GPIO 17    |
-| ST7735       | DC   | GPIO 16    |
-| ST7735       | MOSI | GPIO 23    |
-| ST7735       | SCK  | GPIO 18    |
-| Flame Sensor | DO   | GPIO 27    |
-| TTP223       | OUT  | GPIO 32    |
-| Relay        | IN   | GPIO 25    |
+| Component | Pin | ESP32 GPIO |
+|---|---|---|
+| DHT11 | DATA | GPIO 4 |
+| BMP280 | SDA | GPIO 21 |
+| BMP280 | SCL | GPIO 22 |
+| ST7735 | CS | GPIO 5 |
+| ST7735 | RST | GPIO 17 |
+| ST7735 | DC | GPIO 16 |
+| ST7735 | MOSI | GPIO 23 |
+| ST7735 | SCK | GPIO 18 |
+| Flame Sensor | DO | GPIO 27 |
+| TTP223 | OUT | GPIO 32 |
+| Relay | IN | GPIO 25 |
 
-All hardware connections must follow the appropriate voltage requirements. The ESP32 GPIO interface operates at 3.3V. Use a suitable relay module and common ground.
+The sensors, TFT and touch module use 3.3V power. The relay module and buzzer use the appropriate 5V supply. All circuit grounds are connected together.
 
 ---
 
 ## 💻 6. Software and Technologies
 
-| Category                   | Technology        |
-| -------------------------- | ----------------- |
-| Microcontroller            | ESP32             |
-| Programming Language       | Embedded C        |
-| Framework                  | ESP-IDF           |
-| Real-Time Operating System | FreeRTOS          |
-| Development Environment    | VS Code           |
-| Build System               | PlatformIO        |
-| Wireless Communication     | Wi-Fi 2.4 GHz     |
-| Messaging Protocol         | MQTT 3.1.1        |
-| MQTT Broker                | Eclipse Mosquitto |
-| IoT Processing             | Node-RED          |
-| Database                   | InfluxDB 2        |
-| Data Visualization         | Grafana           |
-| Remote Notifications       | Telegram Bot API  |
-| Sensor Communication       | I2C, GPIO         |
-| Display Communication      | SPI               |
-| Server Deployment          | Docker Compose    |
+| Category | Technology |
+|---|---|
+| Microcontroller | ESP32 |
+| Programming Language | Embedded C |
+| Framework | ESP-IDF |
+| Real-Time Operating System | FreeRTOS |
+| Development Environment | VS Code |
+| Build System | PlatformIO |
+| Wireless Communication | Wi-Fi 2.4 GHz |
+| Messaging Protocol | MQTT 3.1.1 |
+| MQTT Broker | Eclipse Mosquitto |
+| IoT Processing | Node-RED |
+| Database | InfluxDB 2 |
+| Visualization | Grafana |
+| Notifications | Telegram Bot API |
+| Sensor Communication | I2C, Digital GPIO |
+| Display Communication | SPI |
+| Server Deployment | Docker Compose |
 
 ---
 
 ## 🔄 7. FreeRTOS Firmware Architecture
 
-The firmware uses multiple FreeRTOS tasks to separate safety operations from monitoring and communication.
+The firmware uses multiple FreeRTOS tasks to separate safety operations from sensor acquisition, networking and display updates.
 
-| Task    | Priority | Execution Period | Responsibility                                        |
-| ------- | -------: | ---------------- | ----------------------------------------------------- |
-| Safety  |        5 | 200 ms           | Flame detection, alarm logic, relay and touch silence |
-| Sensors |        4 | 2 seconds        | DHT11 and BMP280 readings                             |
-| Network |        3 | 200 ms           | Wi-Fi management and MQTT communication               |
-| Display |        2 | 500 ms           | TFT display updates                                   |
+| Task | Priority | Execution Period | Responsibility |
+|---|---:|---|---|
+| Safety | 5 | 200 ms | Flame detection, alarm logic and relay control |
+| Sensors | 4 | 2 seconds | DHT11 and BMP280 readings |
+| Network | 3 | 200 ms | Wi-Fi supervision and MQTT communication |
+| Display | 2 | 500 ms | TFT display updates |
 
 ### Safety Task
 
 - Reads the flame sensor.
 - Applies debounce and hysteresis.
-- Determines the alert level.
-- Controls the buzzer relay.
-- Handles temporary buzzer silence.
+- Determines the current alert level.
+- Controls the relay and buzzer.
+- Handles temporary buzzer silencing.
 
 ### Sensor Task
 
@@ -218,22 +278,25 @@ The firmware uses multiple FreeRTOS tasks to separate safety operations from mon
 ### Display Task
 
 - Updates the local TFT screen.
-- Displays sensor values and alert conditions.
+- Displays sensor readings.
+- Displays current alert and connectivity information.
 
-Shared sensor data is protected using a FreeRTOS mutex to maintain data consistency between tasks.
+A FreeRTOS mutex protects shared sensor data to maintain consistency between tasks.
+
+The safety task receives the highest priority to ensure that network operations do not interfere with local alarm processing.
 
 ---
 
 ## 📡 8. MQTT Communication
 
-The ESP32 communicates with the Mosquitto broker using MQTT.
+MQTT provides communication between the ESP32 gateway and the backend monitoring platform.
 
 ### MQTT Topics
 
-| Topic                    | Direction      | Purpose                                      |
-| ------------------------ | -------------- | -------------------------------------------- |
-| `gateway/room1/readings` | ESP32 → Broker | Environmental readings and alert information |
-| `gateway/room1/status`   | ESP32 → Broker | Gateway online/offline status                |
+| Topic | Direction | Purpose |
+|---|---|---|
+| `gateway/room1/readings` | ESP32 → Broker | Sensor readings and alert information |
+| `gateway/room1/status` | ESP32 → Broker | Gateway online/offline status |
 
 ### Example MQTT JSON Payload
 
@@ -251,97 +314,114 @@ The ESP32 communicates with the Mosquitto broker using MQTT.
 
 ### MQTT Configuration
 
-- MQTT version: 3.1.1
-- Transport: TCP
-- Readings: QoS 0
-- Device status: QoS 1, retained
-- Keepalive: 15 seconds
-- Periodic sensor publishing: 5 seconds
-- Immediate publishing: On alert-level changes
+| Parameter | Configuration |
+|---|---|
+| Protocol | MQTT 3.1.1 |
+| Transport | TCP |
+| Port | 1883 |
+| Readings QoS | 0 |
+| Status QoS | 1 |
+| Keepalive | 15 seconds |
+| Readings Interval | 5 seconds |
+| Status | Retained |
+| Last Will | Offline status |
 
-The MQTT Last Will mechanism publishes an offline status if the gateway disconnects unexpectedly.
+### MQTT Last Will Mechanism
+
+The Last Will feature detects unexpected gateway disconnection.
+
+1. The ESP32 publishes `online` after connecting.
+2. The broker monitors the client connection.
+3. If the ESP32 disconnects unexpectedly, the broker publishes the retained `offline` status.
+4. Node-RED processes the status and sends a Telegram notification.
+5. When connectivity is restored, the gateway publishes its online status.
 
 ---
 
 ## 🚨 9. Alert Management System
 
-The system implements three alert levels.
+The firmware implements three alert levels.
 
-| Alert Level  | Condition                  | Local Buzzer                               | Notification                                       |
-| ------------ | -------------------------- | ------------------------------------------ | -------------------------------------------------- |
-| 0 – OK       | Normal operating condition | OFF                                        | Cleared notification when recovering from an alert |
-| 1 – WARNING  | Temperature above 35°C     | OFF                                        | Warning notification                               |
-| 2 – CRITICAL | Confirmed flame detection  | ON unless silenced                         | Immediate fire notification                        |
-| OFFLINE      | Gateway disconnects        | Local safety logic continues independently | Offline notification                               |
+| Alert Level | Condition | Buzzer | Notification |
+|---|---|---|---|
+| 0 – OK | Normal conditions | OFF | Cleared notification after an alert |
+| 1 – WARNING | Temperature above 35°C | OFF | Warning notification |
+| 2 – CRITICAL | Confirmed flame detection | ON unless silenced | Immediate fire notification |
+| OFFLINE | Gateway disconnection | Local safety logic continues | Offline notification |
 
 ### Flame Detection Logic
 
-The flame detection mechanism uses debounce and hysteresis to reduce false triggering.
+- The flame sensor is checked every 200 ms.
+- Flame detection must be confirmed across two consecutive readings.
+- The alarm clears after the flame has been absent for five seconds.
+- The touch module temporarily silences the buzzer for two minutes.
+- The alert remains active while the buzzer is silenced.
+- The buzzer automatically re-arms after the silence period.
 
-- Flame must be detected in two consecutive 200 ms readings to confirm an event.
-- Flame must remain absent for 5 seconds before the alert clears.
-- The touch sensor temporarily silences the buzzer for two minutes.
-- The alert remains active during the silence period.
+### Telegram Notifications
 
-### Remote Notification System
+The system supports the following notification events:
 
-Telegram notifications include:
-
-- Fire detection alerts.
-- Temperature warning alerts.
-- Gateway offline notifications.
-- Gateway recovery notifications.
-- Alert-cleared notifications.
+- Fire detection.
+- Temperature warning.
+- Gateway offline.
+- Gateway back online.
+- Alert cleared.
 
 ---
 
-## 📊 10. Monitoring and Data Storage
+## 📊 10. IoT Monitoring and Data Storage
 
 ### Node-RED
 
-Node-RED receives MQTT messages and processes the incoming sensor information.
+Node-RED receives and processes MQTT messages from the ESP32.
 
 Its responsibilities include:
 
-- Receiving ESP32 sensor readings.
+- Receiving sensor readings.
 - Processing alert conditions.
 - Updating dashboard widgets.
 - Sending Telegram notifications.
-- Writing sensor measurements to InfluxDB.
+- Writing measurements to InfluxDB.
 - Monitoring gateway connectivity.
 
 ### InfluxDB
 
-InfluxDB 2 stores historical sensor readings in a time-series database.
+InfluxDB 2 stores sensor readings in a time-series database.
 
-It supports historical analysis of temperature, humidity, pressure and other recorded parameters.
+It supports historical analysis of:
+
+- Temperature.
+- Humidity.
+- Atmospheric pressure.
+- Recorded sensor and system parameters.
 
 ### Grafana
 
-Grafana connects to InfluxDB and provides visual representations of stored data.
+Grafana connects to InfluxDB to visualize historical sensor data.
 
-The dashboard supports:
+The monitoring dashboard provides:
 
 - Temperature history.
 - Humidity history.
-- Atmospheric pressure history.
+- Pressure history.
 - Alert status monitoring.
-- Time-range-based analysis.
+- Time-range-based data analysis.
 
 ---
 
 ## 🛠️ 11. Installation and Setup
 
-### Requirements
+### Prerequisites
 
 - Visual Studio Code.
-- PlatformIO IDE extension.
-- ESP32 development board.
+- PlatformIO extension.
+- ESP32 DevKit V1.
 - Docker Desktop.
 - Node-RED.
 - InfluxDB 2.
 - Grafana.
-- Telegram bot.
+- Telegram account.
 
 ### Step 1: Clone the Repository
 
@@ -359,50 +439,67 @@ cd ESP32-Fire-Gateway-and-monitoring-system-using-IOT
 4. Create your local `src/secrets.h` using `src/secrets.h.example` as a template, if provided.
 5. Check GPIO assignments in `src/config.h`.
 6. Select the ESP32 development board.
-7. Build and upload the firmware.
+7. Build and upload the firmware using PlatformIO.
+8. Open the serial monitor at 115200 baud.
 
-**Important:** Never upload real Wi-Fi passwords, Telegram tokens or other private credentials to GitHub.
+**Security:** Do not upload actual Wi-Fi passwords, Telegram bot tokens or private credentials to GitHub.
 
 ### Step 3: Start the Server
 
-Navigate to the server directory:
+Open a terminal inside the server directory.
 
 ```bash
 cd server
-```
-
-Start the services:
-
-```bash
 docker compose up -d
 ```
 
-The server stack includes:
+Check running containers:
 
-| Service        | Default Port |
-| -------------- | -----------: |
-| Mosquitto MQTT |         1883 |
-| Node-RED       |         1880 |
-| InfluxDB       |         8086 |
-| Grafana        |         3000 |
+```bash
+docker compose ps
+```
+
+### Server Services
+
+| Service | Purpose | Default Port |
+|---|---|---:|
+| Mosquitto | MQTT broker | 1883 |
+| Node-RED | Message processing and dashboard | 1880 |
+| InfluxDB | Time-series database | 8086 |
+| Grafana | Data visualization | 3000 |
 
 ### Step 4: Configure Node-RED
 
 1. Open `http://localhost:1880`.
-2. Import the flow from `node-red/flows.json`.
-3. Configure the MQTT broker connection.
-4. Configure the Telegram bot.
-5. Configure InfluxDB credentials.
-6. Deploy the flow.
+2. Install the required packages:
+   - `node-red-dashboard`
+   - `node-red-contrib-telegrambot`
+   - `node-red-contrib-influxdb`
+3. Import `node-red/flows.json`.
+4. Configure the MQTT broker connection.
+5. Configure your Telegram bot token and chat ID.
+6. Configure InfluxDB credentials.
+7. Deploy the flow.
 
 ### Step 5: Configure Grafana
 
 1. Open `http://localhost:3000`.
-2. Configure an InfluxDB data source.
+2. Add an InfluxDB data source.
 3. Select Flux as the query language.
-4. Enter the InfluxDB URL, organization and bucket.
+4. Configure the InfluxDB URL, organization and bucket.
 5. Configure a read-access token.
-6. Create dashboard panels for historical sensor data.
+6. Create dashboard panels for temperature, humidity, pressure and alert status.
+
+### Example Flux Query
+
+```sql
+from(bucket: "sensors")
+  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+  |> filter(fn: (r) =>
+      r._measurement == "readings" and
+      r._field == "temp"
+  )
+```
 
 ---
 
@@ -410,21 +507,19 @@ The server stack includes:
 
 The following functional tests can be performed on the prototype.
 
-| Test Case                                  | Expected Behaviour                                 |
-| ------------------------------------------ | -------------------------------------------------- |
-| Normal environmental conditions            | System displays normal readings                    |
-| Flame sensor activation                    | Local buzzer activates                             |
-| Flame detected while Wi-Fi is disconnected | Local alarm continues operating                    |
-| Touch sensor activated                     | Buzzer is temporarily silenced                     |
-| Flame condition cleared                    | Alert returns to normal after the configured delay |
-| MQTT connection established                | Sensor readings reach Node-RED                     |
-| Gateway disconnected                       | Offline status is detected                         |
-| Gateway reconnects                         | Online status is restored                          |
-| Telegram integration                       | Notifications are delivered                        |
-| InfluxDB integration                       | Historical readings are stored                     |
-| Grafana integration                        | Historical graphs are displayed                    |
-
-Actual response times and measured performance should be added after conducting repeated hardware tests.
+| Test Case | Expected Behaviour |
+|---|---|
+| Normal environmental conditions | Normal sensor readings displayed |
+| Flame sensor activation | Local buzzer activates |
+| Flame detected with Wi-Fi disconnected | Local alarm continues operating |
+| Touch sensor activated | Buzzer is temporarily silenced |
+| Flame condition cleared | Alert returns to normal after configured delay |
+| MQTT connection established | Sensor readings reach Node-RED |
+| Gateway disconnected | Offline status is detected |
+| Gateway reconnects | Online status is restored |
+| Telegram integration | Notifications are delivered |
+| InfluxDB integration | Historical readings are stored |
+| Grafana integration | Historical graphs are displayed |
 
 ---
 
@@ -449,6 +544,8 @@ ESP32-Fire-Gateway-and-monitoring-system-using-IOT/
 ├── server/
 │   ├── docker-compose.yml
 │   └── mosquitto/
+│       └── config/
+│           └── mosquitto.conf
 │
 ├── src/
 │   ├── main.c
@@ -472,17 +569,7 @@ ESP32-Fire-Gateway-and-monitoring-system-using-IOT/
 
 ---
 
-## ⚠️ 14. Limitations and Future Improvements
-
-### Current Limitations
-
-- MQTT communication is intended for a trusted local network and requires additional security for deployment outside it.
-- Sensor readings may be lost while the MQTT broker is unavailable because offline buffering is not implemented.
-- The DHT11 has limited measurement accuracy.
-- The flame sensor is suitable for prototype-level detection, not certified fire protection.
-- The system depends on suitable power supply and correct sensor interfacing.
-
-### Future Improvements
+## 🔮 14. Future Enhancements
 
 - MQTT authentication and TLS encryption.
 - OTA firmware updates.
@@ -492,22 +579,33 @@ ESP32-Fire-Gateway-and-monitoring-system-using-IOT/
 - Improved sensor calibration.
 - Enhanced dashboard analytics.
 - Multi-room monitoring support.
+- Mobile application integration.
 
 ---
 
 ## 🎯 15. Applications
 
-- Educational IoT and embedded-system projects.
-- Prototype fire and environmental monitoring.
-- Smart-room monitoring.
-- Remote environmental data collection.
-- Industrial IoT learning and experimentation.
-- FreeRTOS-based multitasking demonstrations.
-- MQTT-based distributed monitoring systems.
+- IoT-based fire monitoring prototypes.
+- Smart home safety monitoring.
+- Laboratory environmental monitoring.
+- Small-scale industrial monitoring.
+- Remote sensor monitoring systems.
+- Embedded systems and IoT education.
+- MQTT-based distributed monitoring applications.
 
 ---
 
-## 👨‍💻 16. Developer
+## 🏁 16. Conclusion
+
+The ESP32 Fire Safety Gateway demonstrates the integration of embedded systems, real-time operating systems, wireless communication and IoT-based monitoring.
+
+By combining local flame detection with MQTT communication, Node-RED processing, InfluxDB storage, Grafana visualization and Telegram notifications, the project provides an integrated prototype for environmental monitoring and remote fire-alert management.
+
+The FreeRTOS-based architecture separates safety, sensor acquisition, networking and display operations into independent tasks while maintaining local alarm functionality independently of network connectivity.
+
+---
+
+## 👨‍💻 17. Developer
 
 **Abhishek Shete**
 
@@ -517,7 +615,7 @@ Project Repository: [ESP32 Fire Safety Gateway and IoT Monitoring System](https:
 
 ---
 
-## 📜 17. License
+## 📜 18. License
 
 This project is licensed under the **MIT License**.
 
@@ -525,7 +623,7 @@ See the [LICENSE](LICENSE) file for details.
 
 ---
 
-\<p align="center">
-&#x20; \<b>ESP32 Fire Safety Gateway and IoT Monitoring System\</b>\<br>
-&#x20; Built using Embedded C, ESP-IDF, FreeRTOS and IoT technologies.
-\</p>
+<p align="center">
+  <b>ESP32 Fire Safety Gateway and IoT Monitoring System</b><br>
+  Developed using Embedded C, ESP-IDF, FreeRTOS and IoT technologies.
+</p>
