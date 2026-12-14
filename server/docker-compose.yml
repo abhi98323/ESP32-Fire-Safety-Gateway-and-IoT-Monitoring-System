@@ -1,0 +1,37 @@
+# Local-network demo stack. The credentials below are demo values: change them
+# before using this anywhere other than a trusted home network.
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    ports: ["1883:1883"]
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - mosq_data:/mosquitto/data
+  nodered:
+    image: nodered/node-red:latest
+    restart: unless-stopped
+    ports: ["1880:1880"]
+    volumes: [nodered_data:/data]
+  influxdb:
+    image: influxdb:2
+    restart: unless-stopped
+    ports: ["8086:8086"]
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: change-me-123
+      DOCKER_INFLUXDB_INIT_ORG: home
+      DOCKER_INFLUXDB_INIT_BUCKET: sensors
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: my-super-token
+    volumes: [influx_data:/var/lib/influxdb2]
+  grafana:
+    image: grafana/grafana:latest
+    restart: unless-stopped
+    ports: ["3000:3000"]
+    volumes: [grafana_data:/var/lib/grafana]
+volumes:
+  mosq_data:
+  nodered_data:
+  influx_data:
+  grafana_data:

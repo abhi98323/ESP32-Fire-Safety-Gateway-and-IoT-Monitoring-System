@@ -1,0 +1,10 @@
+# PlatformIO / build output
+.pio/
+.vscode/
+sdkconfig.*
+*.pyc
+
+# Secrets: never commit these
+src/secrets.h
+.env
+flows_cred.json
